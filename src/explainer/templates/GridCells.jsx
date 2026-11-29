@@ -30,6 +30,14 @@ export const GridCells = ({ width, height, durationInFrames, params = {}, palett
     filled,
     Math.floor(interpolate(frame, [0, fillWindow], [0, filled], { extrapolateRight: "clamp" }))
   );
+  // Frame TRUE (bukan selisih indeks) saat sel ke-i pertama terisi -- dipakai
+  // sbg input spring per-sel, supaya pop-nya selalu durasi pendek & konstan
+  // (beberapa frame) TERLEPAS dari seberapa jauh sel itu dari ujung reveal
+  // sekarang. (Sebelumnya: pakai `revealedCount - i` sbg "frame" spring --
+  // itu selisih INDEKS bukan selisih WAKTU, bikin beberapa sel berurutan
+  // tampak menyusut bertahap ke arah ujung reveal, bukan cuma 1 sel yg lagi
+  // pop. Nyata kelihatan di uji-still pilot job-3.)
+  const revealFrameOf = (i) => (filled > 0 ? (i * fillWindow) / filled : 0);
 
   const cellSize = Math.min((width * 0.7) / cols, (height * 0.55) / rows);
   const gap = cellSize * 0.12;
@@ -60,9 +68,9 @@ export const GridCells = ({ width, height, durationInFrames, params = {}, palett
       >
         {Array.from({ length: total }).map((_, i) => {
           const isFilled = i < revealedCount;
-          const poppedAt = i; // sel ke-i "pop" tepat saat jadi filled
+          const localPop = frame - revealFrameOf(i);
           const scale = isFilled
-            ? spring({ frame: Math.max(0, revealedCount - poppedAt), fps, config: { damping: 10 } })
+            ? spring({ frame: Math.max(0, localPop), fps, config: { damping: 14 } })
             : 1;
           return (
             <div
