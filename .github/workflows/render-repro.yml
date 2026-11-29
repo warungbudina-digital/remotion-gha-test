@@ -17,6 +17,9 @@ on:
       nonce:
         description: "token acak dari remotion_api.py, dipakai backend mencocokkan run_id saat polling"
         required: true
+      scenespec_gz_b64:
+        description: "OPSIONAL -- gzip+base64 dari <job>.scenespec.json (lihat src/explainer/SCENESPEC.md). Kosong = render ReproFromIR spt biasa."
+        required: false
 
 run-name: "repro ${{ inputs.job_id }} ${{ inputs.nonce }}"
 
@@ -55,8 +58,25 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('props.json','utf8'))" \
             && echo "props.json valid JSON"
 
+      - name: Tulis scenespec.json dari input OPSIONAL (kosong = render ReproFromIR spt biasa)
+        env:
+          SCENESPEC_GZ_B64: ${{ inputs.scenespec_gz_b64 }}
+        run: |
+          if [ -n "$SCENESPEC_GZ_B64" ]; then
+            printf '%s' "$SCENESPEC_GZ_B64" | base64 -d | gunzip > scenespec.json
+            node -e "JSON.parse(require('fs').readFileSync('scenespec.json','utf8'))" \
+              && echo "scenespec.json valid JSON -- render ExplainerFromSpec"
+          else
+            echo "scenespec_gz_b64 kosong -- render ReproFromIR (jalur lama, tanpa perubahan)"
+          fi
+
       - name: Render
-        run: node render-repro.mjs props.json repro.mp4
+        run: |
+          if [ -f scenespec.json ]; then
+            node render-repro.mjs props.json repro.mp4 scenespec.json
+          else
+            node render-repro.mjs props.json repro.mp4
+          fi
 
       - name: ffprobe verifikasi
         if: always()

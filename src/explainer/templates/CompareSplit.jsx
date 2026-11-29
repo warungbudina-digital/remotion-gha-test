@@ -1,0 +1,93 @@
+// CompareSplit -- 2 kolom split-screen, tiap kolom {title, bullets[]} muncul
+// staggered, opsional warna aksen dari `characters[]` (lookup by id). Generik:
+// bisa dipakai utk "siapa pemula vs pro" (job-3) ATAUPUN perbandingan A-vs-B
+// apa pun di job lain (sebelum-vs-sesudah, murah-vs-mahal, dll).
+//
+// params: { left: {characterId?, title, bullets:[]}, right: {characterId?, title, bullets:[]} }
+import { interpolate, useCurrentFrame } from "remotion";
+
+const findColor = (characters, id, fallback) =>
+  (characters || []).find((c) => c.id === id)?.color || fallback;
+
+const Column = ({ side, frame, width, height, text, divider }) => {
+  const { title, bullets = [], color } = side;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 0,
+        bottom: 0,
+        [divider === "left" ? "left" : "right"]: 0,
+        width: width / 2,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "flex-start",
+        paddingTop: height * 0.08,
+        gap: height * 0.025,
+      }}
+    >
+      <div
+        style={{
+          width: height * 0.09,
+          height: height * 0.09,
+          borderRadius: "50%",
+          background: color,
+        }}
+      />
+      <div style={{ color: text, fontWeight: 800, fontSize: height * 0.045 }}>{title}</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: height * 0.015, paddingLeft: width * 0.06, paddingRight: width * 0.06 }}>
+        {bullets.map((b, i) => {
+          const start = 10 + i * 8;
+          const op = interpolate(frame, [start, start + 10], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          });
+          const dx = interpolate(frame, [start, start + 10], [16, 0], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          });
+          return (
+            <div
+              key={i}
+              style={{
+                opacity: op,
+                transform: `translateX(${dx}px)`,
+                color: text,
+                fontSize: height * 0.028,
+                textAlign: "center",
+              }}
+            >
+              {b}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export const CompareSplit = ({ width, height, params = {}, palette = {}, characters = [] }) => {
+  const frame = useCurrentFrame();
+  const text = palette.text || "#FFFFFF";
+  const { left = {}, right = {} } = params;
+  const leftSide = { ...left, color: findColor(characters, left.characterId, "#F97316") };
+  const rightSide = { ...right, color: findColor(characters, right.characterId, "#22C55E") };
+
+  return (
+    <div style={{ position: "absolute", inset: 0 }}>
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          left: "50%",
+          width: 2,
+          background: "rgba(255,255,255,0.15)",
+        }}
+      />
+      <Column side={leftSide} frame={frame} width={width} height={height} text={text} divider="left" />
+      <Column side={rightSide} frame={frame} width={width} height={height} text={text} divider="right" />
+    </div>
+  );
+};

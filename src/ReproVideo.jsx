@@ -18,7 +18,7 @@ const { fontFamily: sansFont } = loadSans();
 const GREEN = "#00FF00"; // chroma-key hijau standar -- ganti di sini kalau perlu shade lain
 const HOOK_ACCENT = "#FFD400"; // satu-satunya pembeda visual fase hook (latar tak bisa berubah warna)
 
-const CaptionFrame = ({ children, durationInFrames }) => {
+export const CaptionFrame = ({ children, durationInFrames }) => {
   const frame = useCurrentFrame();
   const fadeIn = interpolate(frame, [0, Math.min(8, durationInFrames)], [0, 1], {
     extrapolateRight: "clamp",
@@ -37,7 +37,7 @@ const CaptionFrame = ({ children, durationInFrames }) => {
   );
 };
 
-const CaptionLine = ({ text, durationInFrames, width, height, hook }) => {
+export const CaptionLine = ({ text, durationInFrames, width, height, hook }) => {
   const fontSize = Math.round(height * (hook ? 0.09 : 0.075));
   const strokeWidth = Math.max(2, Math.round(fontSize * 0.06));
   return (
