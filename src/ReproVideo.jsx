@@ -13,7 +13,7 @@
 import { AbsoluteFill, Sequence, interpolate, spring, useCurrentFrame } from "remotion";
 import { loadFont as loadSans } from "@remotion/google-fonts/Montserrat";
 
-const { fontFamily: sansFont } = loadSans();
+export const { fontFamily: sansFont } = loadSans();
 
 const GREEN = "#00FF00"; // chroma-key hijau standar -- ganti di sini kalau perlu shade lain
 const HOOK_ACCENT = "#FFD400"; // satu-satunya pembeda visual fase hook (latar tak bisa berubah warna)

@@ -5,6 +5,7 @@
 //
 // params: { label, target, prefix="", suffix="", note="", decimals=0 }
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { sansFont } from "../../ReproVideo.jsx";
 
 export const CounterReveal = ({ durationInFrames, width, height, params = {}, palette = {} }) => {
   const frame = useCurrentFrame();
@@ -49,6 +50,7 @@ export const CounterReveal = ({ durationInFrames, width, height, params = {}, pa
           style={{
             opacity: labelFade,
             color: text,
+            fontFamily: sansFont,
             fontSize: height * 0.045,
             fontWeight: 600,
             letterSpacing: "0.02em",
@@ -62,6 +64,7 @@ export const CounterReveal = ({ durationInFrames, width, height, params = {}, pa
         style={{
           transform: `scale(${scale})`,
           color: highlight,
+          fontFamily: sansFont,
           fontWeight: 800,
           fontSize: height * 0.14,
           lineHeight: 1,
@@ -77,6 +80,7 @@ export const CounterReveal = ({ durationInFrames, width, height, params = {}, pa
           style={{
             opacity: labelFade,
             color: text,
+            fontFamily: sansFont,
             fontSize: height * 0.032,
             fontWeight: 400,
             textAlign: "center",

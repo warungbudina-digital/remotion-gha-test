@@ -5,6 +5,7 @@
 //
 // params: { rows, cols, filled, label?, dotsPerCell?, fillColor?, emptyColor? }
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { sansFont } from "../../ReproVideo.jsx";
 
 export const GridCells = ({ width, height, durationInFrames, params = {}, palette = {} }) => {
   const frame = useCurrentFrame();
@@ -55,7 +56,7 @@ export const GridCells = ({ width, height, durationInFrames, params = {}, palett
       }}
     >
       {label && (
-        <div style={{ opacity: labelFade, color: text, fontWeight: 700, fontSize: height * 0.04 }}>
+        <div style={{ opacity: labelFade, color: text, fontFamily: sansFont, fontWeight: 700, fontSize: height * 0.04 }}>
           {label}
         </div>
       )}

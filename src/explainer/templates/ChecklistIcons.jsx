@@ -4,6 +4,7 @@
 //
 // params: { title?, items: [{ text, ok: true|false }] }
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { sansFont } from "../../ReproVideo.jsx";
 
 const Icon = ({ ok, color, size }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
@@ -38,7 +39,7 @@ export const ChecklistIcons = ({ width, height, params = {}, palette = {} }) => 
       }}
     >
       {title && (
-        <div style={{ opacity: titleFade, color: text, fontWeight: 800, fontSize: height * 0.05, marginBottom: height * 0.015 }}>
+        <div style={{ opacity: titleFade, color: text, fontFamily: sansFont, fontWeight: 800, fontSize: height * 0.05, marginBottom: height * 0.015 }}>
           {title}
         </div>
       )}
@@ -62,7 +63,7 @@ export const ChecklistIcons = ({ width, height, params = {}, palette = {} }) => 
               }}
             >
               <Icon ok={it.ok !== false} color={it.ok !== false ? ok : bad} size={height * 0.04} />
-              <div style={{ color: text, fontSize: height * 0.03, maxWidth: width * 0.6 }}>{it.text}</div>
+              <div style={{ color: text, fontFamily: sansFont, fontSize: height * 0.03, maxWidth: width * 0.6 }}>{it.text}</div>
             </div>
           );
         })}

@@ -5,6 +5,7 @@
 //
 // params: { left: {characterId?, title, bullets:[]}, right: {characterId?, title, bullets:[]} }
 import { interpolate, useCurrentFrame } from "remotion";
+import { sansFont } from "../../ReproVideo.jsx";
 
 const findColor = (characters, id, fallback) =>
   (characters || []).find((c) => c.id === id)?.color || fallback;
@@ -35,7 +36,7 @@ const Column = ({ side, frame, width, height, text, divider }) => {
           background: color,
         }}
       />
-      <div style={{ color: text, fontWeight: 800, fontSize: height * 0.045 }}>{title}</div>
+      <div style={{ color: text, fontFamily: sansFont, fontWeight: 800, fontSize: height * 0.045 }}>{title}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: height * 0.015, paddingLeft: width * 0.06, paddingRight: width * 0.06 }}>
         {bullets.map((b, i) => {
           const start = 10 + i * 8;
@@ -54,6 +55,7 @@ const Column = ({ side, frame, width, height, text, divider }) => {
                 opacity: op,
                 transform: `translateX(${dx}px)`,
                 color: text,
+                fontFamily: sansFont,
                 fontSize: height * 0.028,
                 textAlign: "center",
               }}
