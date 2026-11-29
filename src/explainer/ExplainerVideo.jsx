@@ -17,6 +17,7 @@ import { CounterReveal } from "./templates/CounterReveal.jsx";
 import { CompareSplit } from "./templates/CompareSplit.jsx";
 import { ChecklistIcons } from "./templates/ChecklistIcons.jsx";
 import { GridCells } from "./templates/GridCells.jsx";
+import { ChapterBar } from "./ChapterBar.jsx";
 
 // Registry template -- nambah template BARU = 1 file baru di templates/ + 1
 // baris di sini, TANPA ubah apa pun yg lain (scenes lama tetap jalan).
@@ -57,6 +58,7 @@ export const ExplainerVideo = ({ width, height, captions, scenespec }) => {
           <CaptionLine text={c.text} durationInFrames={c.duration_frames} width={width} height={height} hook={false} />
         </Sequence>
       ))}
+      <ChapterBar width={width} height={height} chapters={spec.chapters} palette={palette} />
     </AbsoluteFill>
   );
 };

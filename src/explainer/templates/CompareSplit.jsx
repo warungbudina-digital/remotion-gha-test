@@ -1,17 +1,21 @@
 // CompareSplit -- 2 kolom split-screen, tiap kolom {title, bullets[]} muncul
-// staggered, opsional warna aksen dari `characters[]` (lookup by id). Generik:
-// bisa dipakai utk "siapa pemula vs pro" (job-3) ATAUPUN perbandingan A-vs-B
-// apa pun di job lain (sebelum-vs-sesudah, murah-vs-mahal, dll).
+// staggered. Generik: bisa dipakai utk "siapa pemula vs pro" (job-3) ATAUPUN
+// perbandingan A-vs-B apa pun di job lain (sebelum-vs-sesudah, murah-vs-mahal).
+//
+// Kalau `characterId` diisi (lookup ke `characters[]` scenespec) -> render
+// CharacterFigure (mascot SVG beranimasi, ambil `color`+`accessory` dari
+// definisi karakter itu). Kalau TIDAK diisi -> fallback lingkaran polos warna
+// aksen (dipakai saat perbandingan bukan soal "karakter", mis. produk A-vs-B).
 //
 // params: { left: {characterId?, title, bullets:[]}, right: {characterId?, title, bullets:[]} }
 import { interpolate, useCurrentFrame } from "remotion";
 import { sansFont } from "../../ReproVideo.jsx";
+import { CharacterFigure } from "./CharacterFigure.jsx";
 
-const findColor = (characters, id, fallback) =>
-  (characters || []).find((c) => c.id === id)?.color || fallback;
+const findCharacter = (characters, id) => (characters || []).find((c) => c.id === id);
 
 const Column = ({ side, frame, width, height, text, divider }) => {
-  const { title, bullets = [], color } = side;
+  const { title, bullets = [], color, accessory, hasCharacter } = side;
   return (
     <div
       style={{
@@ -24,18 +28,22 @@ const Column = ({ side, frame, width, height, text, divider }) => {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "flex-start",
-        paddingTop: height * 0.08,
+        paddingTop: height * 0.06,
         gap: height * 0.025,
       }}
     >
-      <div
-        style={{
-          width: height * 0.09,
-          height: height * 0.09,
-          borderRadius: "50%",
-          background: color,
-        }}
-      />
+      {hasCharacter ? (
+        <CharacterFigure color={color} height={height} accessory={accessory} />
+      ) : (
+        <div
+          style={{
+            width: height * 0.09,
+            height: height * 0.09,
+            borderRadius: "50%",
+            background: color,
+          }}
+        />
+      )}
       <div style={{ color: text, fontFamily: sansFont, fontWeight: 800, fontSize: height * 0.045 }}>{title}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: height * 0.015, paddingLeft: width * 0.06, paddingRight: width * 0.06 }}>
         {bullets.map((b, i) => {
@@ -73,8 +81,20 @@ export const CompareSplit = ({ width, height, params = {}, palette = {}, charact
   const frame = useCurrentFrame();
   const text = palette.text || "#FFFFFF";
   const { left = {}, right = {} } = params;
-  const leftSide = { ...left, color: findColor(characters, left.characterId, "#F97316") };
-  const rightSide = { ...right, color: findColor(characters, right.characterId, "#22C55E") };
+  const leftChar = findCharacter(characters, left.characterId);
+  const rightChar = findCharacter(characters, right.characterId);
+  const leftSide = {
+    ...left,
+    color: leftChar?.color || "#F97316",
+    accessory: leftChar?.accessory,
+    hasCharacter: !!left.characterId,
+  };
+  const rightSide = {
+    ...right,
+    color: rightChar?.color || "#22C55E",
+    accessory: rightChar?.accessory,
+    hasCharacter: !!right.characterId,
+  };
 
   return (
     <div style={{ position: "absolute", inset: 0 }}>
