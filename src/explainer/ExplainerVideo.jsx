@@ -12,11 +12,23 @@
 // scene dgn `template` yg tak terdaftar di TEMPLATES) cukup tampilkan caption
 // track seperti biasa -- scene-spec BOLEH parsial/sparse, nol crash.
 import { AbsoluteFill, Sequence } from "remotion";
-import { CaptionLine } from "../ReproVideo.jsx";
 import { CounterReveal } from "./templates/CounterReveal.jsx";
 import { CompareSplit } from "./templates/CompareSplit.jsx";
 import { ChecklistIcons } from "./templates/ChecklistIcons.jsx";
 import { GridCells } from "./templates/GridCells.jsx";
+import { StepCards } from "./templates/StepCards.jsx";
+import { FormulaSteps } from "./templates/FormulaSteps.jsx";
+import { CardPool } from "./templates/CardPool.jsx";
+import { StepLadder } from "./templates/StepLadder.jsx";
+import { IconSpotlight } from "./templates/IconSpotlight.jsx";
+import { EnergyPause } from "./templates/EnergyPause.jsx";
+import { LineChart } from "./templates/LineChart.jsx";
+import { TimelineCut } from "./templates/TimelineCut.jsx";
+import { LevelMeters } from "./templates/LevelMeters.jsx";
+import { EditCompare } from "./templates/EditCompare.jsx";
+import { PhoneSafeZone } from "./templates/PhoneSafeZone.jsx";
+import { SceneShell } from "./SceneShell.jsx";
+import { ExplainerCaption } from "./ExplainerCaption.jsx";
 import { ChapterBar } from "./ChapterBar.jsx";
 
 // Registry template -- nambah template BARU = 1 file baru di templates/ + 1
@@ -26,6 +38,17 @@ export const TEMPLATES = {
   "compare-split": CompareSplit,
   "checklist-icons": ChecklistIcons,
   "grid-cells": GridCells,
+  "step-cards": StepCards,
+  "formula-steps": FormulaSteps,
+  "card-pool": CardPool,
+  "step-ladder": StepLadder,
+  "icon-spotlight": IconSpotlight,
+  "energy-pause": EnergyPause,
+  "line-chart": LineChart,
+  "timeline-cut": TimelineCut,
+  "level-meters": LevelMeters,
+  "edit-compare": EditCompare,
+  "phone-safezone": PhoneSafeZone,
 };
 
 export const ExplainerVideo = ({ width, height, captions, scenespec }) => {
@@ -42,20 +65,22 @@ export const ExplainerVideo = ({ width, height, captions, scenespec }) => {
         if (!Comp) return null; // template tak dikenal -> skip diam2, caption tetap tampil
         return (
           <Sequence key={"scene" + i} from={s.from_frame} durationInFrames={s.duration_frames}>
-            <Comp
-              width={width}
-              height={height}
-              durationInFrames={s.duration_frames}
-              params={s.params || {}}
-              palette={palette}
-              characters={characters}
-            />
+            <SceneShell index={i} durationInFrames={s.duration_frames} width={width} height={height}>
+              <Comp
+                width={width}
+                height={height}
+                durationInFrames={s.duration_frames}
+                params={s.params || {}}
+                palette={palette}
+                characters={characters}
+              />
+            </SceneShell>
           </Sequence>
         );
       })}
       {(captions || []).map((c, i) => (
         <Sequence key={"cap" + i} from={c.from_frame} durationInFrames={c.duration_frames}>
-          <CaptionLine text={c.text} durationInFrames={c.duration_frames} width={width} height={height} hook={false} />
+          <ExplainerCaption text={c.text} durationInFrames={c.duration_frames} width={width} height={height} color={palette.text} />
         </Sequence>
       ))}
       <ChapterBar width={width} height={height} chapters={spec.chapters} palette={palette} />

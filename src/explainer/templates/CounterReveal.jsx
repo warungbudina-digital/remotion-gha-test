@@ -3,9 +3,12 @@
 // "~Rp30 juta"), tapi reusable utk adegan lain yg butuh reveal-angka (CPM,
 // studi kasus, dll) -- itu tujuannya, bukan 1 komponen per adegan.
 //
-// params: { label, target, prefix="", suffix="", note="", decimals=0 }
+// params: { label, target, prefix="", suffix="", note="", decimals=0, footnote? }
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { sansFont } from "../../ReproVideo.jsx";
+import { Stage } from "../Stage.jsx";
+import { idleY, idleScale } from "../motion.js";
+import { Footnote } from "./Text.jsx";
 
 export const CounterReveal = ({ durationInFrames, width, height, params = {}, palette = {} }) => {
   const frame = useCurrentFrame();
@@ -34,17 +37,7 @@ export const CounterReveal = ({ durationInFrames, width, height, params = {}, pa
   });
 
   return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: height * 0.02,
-      }}
-    >
+    <Stage width={width} height={height}>
       {label && (
         <div
           style={{
@@ -62,7 +55,7 @@ export const CounterReveal = ({ durationInFrames, width, height, params = {}, pa
       )}
       <div
         style={{
-          transform: `scale(${scale})`,
+          transform: `translateY(${idleY(frame, height)}px) scale(${scale * idleScale(frame)})`,
           color: highlight,
           fontFamily: sansFont,
           fontWeight: 800,
@@ -90,6 +83,7 @@ export const CounterReveal = ({ durationInFrames, width, height, params = {}, pa
           {note}
         </div>
       )}
-    </div>
+      <Footnote height={height} color={text}>{params.footnote}</Footnote>
+    </Stage>
   );
 };
