@@ -57,6 +57,31 @@ file sekaligus, pada frame-space yang sama:
 | `compare-split` | `CompareSplit.jsx` | `{left:{characterId?,title,bullets[]}, right:{characterId?,title,bullets[]}}` | Perbandingan 2 sisi (pemula-vs-pro, sebelum-vs-sesudah) |
 | `checklist-icons` | `ChecklistIcons.jsx` | `{title?, items:[{text, ok:true\|false}]}` | Rangkuman/syarat/checklist |
 | `grid-cells` | `GridCells.jsx` | `{rows, cols, filled, label?, dotsPerCell?, fillColor?, emptyColor?}` | Progres N-unit terisi bertahap (grid hari, kartu, studi-kasus) |
+| `step-cards` | `StepCards.jsx` | `{title?, cards:[{label, state?, at?}], cta?:{text, at?}, footnote?}` | Peta materi, transisi bab, rangkuman |
+| `formula-steps` | `FormulaSteps.jsx` | `{title?, rows:[{at?, parts:[{value, caption?, op?, at?, result?}]}], footnote?}` | Rumus atau alur |
+| `card-pool` | `CardPool.jsx` | `{title?, count?, cols?, picks?, pickAt?, countLabel?, footnote?}` | Banyak pilihan lalu disaring |
+| `step-ladder` | `StepLadder.jsx` | `{title?, steps:[{value, label?, at?}], highlight?:{index, text, at?}, footnote?}` | Tingkatan nilai/kesulitan |
+| `icon-spotlight` | `IconSpotlight.jsx` | `{title?, items:[{icon, label, at?}], selections?:[{index, at}], callout?:{term, text, at?}, footnote?}` | Pilih kategori. icon: film, music, mic, gamepad, tag, person, sparkle |
+| `energy-pause` | `EnergyPause.jsx` | `{title?, from?, to?, drainEnd?, badge?, footnote?}` | Hampir menyerah |
+| `line-chart` | `LineChart.jsx` | `{title?, yLabel?, xLabel?, points:[{x, y, at}], star?:{x, y, label, at}, notes?:[{text, at}], footnote?}` (`points[].at` wajib dan naik) | Grafik ilustratif |
+| `timeline-cut` | `TimelineCut.jsx` | `{title?, rows:[{label, ok, start, end, at?}], contextStart?, contextLabel?, footnote?}` | Potongan salah vs benar |
+| `level-meters` | `LevelMeters.jsx` | `{title?, meters:[{label, before, after, focus?}], changeAt, beforeLabel, afterLabel, footnote?}` | Keseimbangan audio |
+| `edit-compare` | `EditCompare.jsx` | `{title?, left:{label}, right:{label}, note?:{text, at}, footnote?}` | Ramai efek vs bersih (tanpa strobo) |
+| `phone-safezone` | `PhoneSafeZone.jsx` | `{zones:{top,bottom,side:{label,at}}, safe:{label,at}, sticker?:{text,badAt,moveAt}, footnote?}` | Safe zone |
+
+Semua `at`/`pickAt`/`changeAt`/`badAt`/`moveAt`/`drainEnd`/`revealStart`/`revealEnd`/`revealAt` = frame **lokal** scene (frame global dikurangi `from_frame` scene) dan opsional kecuali disebut lain.
+
+Param opsional baru di template lama: `counter-reveal.footnote`; `checklist-icons.items[].at`, `footnote`; `compare-split.left/right.at[]` (per bullet); `grid-cells.revealStart/revealEnd/revealAt/cellText/cellRatio/special/stamp/footnote`.
+
+## Zona layout (fraksi kanvas, `motion.js`)
+
+| Zona | y atas | y bawah | Piksel pada 1080 | Isi |
+|---|---|---|---|---|
+| ChapterBar | 0,035 | ±0,065 | 38–70 | penanda bab |
+| Stage | 0,11 | 0,76 | 119–821 | semua objek scene (`Stage.jsx`), margin samping 6% |
+| Caption | 0,785 | 0,935 | 848–1010 | maks 2 baris, font 5,5% turun sampai minimum 4% (`ExplainerCaption.jsx`) |
+
+Caption panjang disusutkan berdasarkan perkiraan lebar huruf, bukan pengukuran DOM. Kalau memakai caption atau font job lain, cek ulang batas 2 baris.
 
 `characterId` di `compare-split` opsional — kalau diisi, kolom itu render
 **karakter beranimasi** (`CharacterFigure.jsx`: mascot SVG satu-warna, kepala

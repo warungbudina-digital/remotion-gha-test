@@ -7,9 +7,10 @@
 // definisi karakter itu). Kalau TIDAK diisi -> fallback lingkaran polos warna
 // aksen (dipakai saat perbandingan bukan soal "karakter", mis. produk A-vs-B).
 //
-// params: { left: {characterId?, title, bullets:[]}, right: {characterId?, title, bullets:[]} }
+// params: { left: {characterId?, title, bullets:[], at?:[]}, right: {...} }  (at = frame lokal per bullet)
 import { interpolate, useCurrentFrame } from "remotion";
 import { sansFont } from "../../ReproVideo.jsx";
+import { ZONE, idleY } from "../motion.js";
 import { CharacterFigure } from "./CharacterFigure.jsx";
 
 const findCharacter = (characters, id) => (characters || []).find((c) => c.id === id);
@@ -20,15 +21,15 @@ const Column = ({ side, frame, width, height, text, divider }) => {
     <div
       style={{
         position: "absolute",
-        top: 0,
-        bottom: 0,
+        top: height * ZONE.stageTop,
+        height: height * (ZONE.stageBottom - ZONE.stageTop),
         [divider === "left" ? "left" : "right"]: 0,
         width: width / 2,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "flex-start",
-        paddingTop: height * 0.06,
+        paddingTop: height * 0.02,
         gap: height * 0.025,
       }}
     >
@@ -41,13 +42,14 @@ const Column = ({ side, frame, width, height, text, divider }) => {
             height: height * 0.09,
             borderRadius: "50%",
             background: color,
+            transform: `translateY(${idleY(frame, height, divider === "left" ? 0 : 1, 0.008)}px)`,
           }}
         />
       )}
       <div style={{ color: text, fontFamily: sansFont, fontWeight: 800, fontSize: height * 0.045 }}>{title}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: height * 0.015, paddingLeft: width * 0.06, paddingRight: width * 0.06 }}>
         {bullets.map((b, i) => {
-          const start = 10 + i * 8;
+          const start = side.at?.[i] ?? 10 + i * 8;
           const op = interpolate(frame, [start, start + 10], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -61,10 +63,11 @@ const Column = ({ side, frame, width, height, text, divider }) => {
               key={i}
               style={{
                 opacity: op,
-                transform: `translateX(${dx}px)`,
+                transform: `translate(${dx}px, ${idleY(frame, height, i + 2, 0.003)}px)`,
                 color: text,
                 fontFamily: sansFont,
-                fontSize: height * 0.028,
+                fontSize: height * 0.034,
+                fontWeight: 600,
                 textAlign: "center",
               }}
             >
@@ -101,8 +104,8 @@ export const CompareSplit = ({ width, height, params = {}, palette = {}, charact
       <div
         style={{
           position: "absolute",
-          top: 0,
-          bottom: 0,
+          top: height * ZONE.stageTop,
+          height: height * (ZONE.stageBottom - ZONE.stageTop),
           left: "50%",
           width: 2,
           background: "rgba(255,255,255,0.15)",
