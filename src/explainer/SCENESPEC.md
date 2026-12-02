@@ -114,9 +114,29 @@ penanda babak.
    `CaptionFrame`/`CaptionLine` di `ReproVideo.jsx`, atau template lain) —
    jangan reinvent easing dari nol tiap template baru.
 
+## Sound effect (otomatis — nol field baru wajib di scenespec)
+
+Sejak v4, video akhir bisa punya SFX (whoosh/tick/ding/pop/dll) TANPA siapa
+pun menulis apa pun baru di `scenespec.json` ini. Pipeline (`remotion_api.py`,
+bukan Remotion/kode di repo ini) menurunkan cue SECARA OTOMATIS dari data yang
+*sudah* ada — `scenes[].from_frame` (batas scene → `whoosh`), `chapters[]`
+(batas bab → `whoosh` lebih menonjol), dan template tertentu yang terdaftar di
+`sfx_rules.py` (`counter-reveal` → tick selama hitung naik + ding di reveal;
+`step-cards` → pop per `cards[].at`). File SFX-nya sendiri diambil dari
+Freesound (CC0/Attribution) lalu ditempel ke mp4 SETELAH render lewat ffmpeg —
+Remotion sendiri tetap render senyap 100%, deterministik, nol `<Audio>`.
+
+Opsional: kalau sebuah ZIP handoff menyertakan folder `sfx/` (lihat
+`package_remotion_handoff.py` §9), AI yang menerimanya boleh menulis
+**`<job>.sfx_cues.json`** — file SIBLING terpisah dari `scenespec.json` ini
+(bukan field baru di sini, supaya kontrak `scenes[]`/`chapters[]` yang sudah
+ada tetap utuh) — untuk override pilihan file SFX spesifik per-scene. Kalau
+file itu tidak ada, auto-derivasi di atas tetap jalan dengan pilihan default.
+
 ## Non-goals
 
 Scene-spec TIDAK pernah mengubah timing (`from_frame`/`duration_frames`
-caption) — itu tetap kontrak `remotion-props.json`. Audio/voice-over di luar
-scope dokumen ini (lihat catatan di `panduan-animasi-job-3.md` soal rekam
-ulang narasi — itu langkah manual terpisah, bukan bagian render).
+caption) — itu tetap kontrak `remotion-props.json`. Voice-over/narasi (rekam
+ulang) tetap di luar scope (lihat catatan di `panduan-animasi-job-3.md` soal
+rekam ulang narasi — itu langkah manual terpisah, bukan bagian render); SFX
+non-narasi kini otomatis, lihat bagian di atas.
