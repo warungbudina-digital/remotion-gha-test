@@ -3,11 +3,16 @@
 // -- param apa pun yg butuh "N unit, isi M bertahap" (studi-kasus 15 video,
 // 52 kartu, dll) bisa reuse template ini tanpa komponen baru.
 //
+// REVISI 2026-12 (pacing): selain napas per-sel (lama), SETELAH semua sel terisi
+// ada gelombang cahaya yang menyapu sel berurutan (~tiap 3-4 dtk) -- grid yang
+// sudah penuh tidak lagi membeku selama narator masih bicara. `wave:false`
+// mematikannya.
+//
 // params: { rows, cols, filled, label?, dotsPerCell?, fillColor?, emptyColor?,
 //   -- semua di bawah OPSIONAL (frame = lokal scene) --
 //   revealStart?, revealEnd?, revealAt?:[frame per sel],
 //   cellText?: string | string[], cellRatio? (tinggi/lebar sel, mis. 1.4 = kartu),
-//   special?: {index, text}, stamp?: {text, at}, footnote? }
+//   special?: {index, text}, stamp?: {text, at}, footnote?, wave? (default true) }
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { sansFont } from "../../ReproVideo.jsx";
 import { Stage } from "../Stage.jsx";
@@ -33,6 +38,7 @@ export const GridCells = ({ width, height, durationInFrames, params = {}, palett
     special,
     stamp,
     footnote,
+    wave = true,
   } = params;
   const text = palette.text || "#FFFFFF";
   const ink = palette.bg || "#0F172A";
@@ -45,6 +51,13 @@ export const GridCells = ({ width, height, durationInFrames, params = {}, palett
   const end = revealEnd ?? Math.max(revealStart + 1, durationInFrames - Math.round(fps * 0.5));
   const revealFrameOf = (i) =>
     revealAt?.[i] ?? revealStart + ((i + 1) * (end - revealStart)) / Math.max(1, filled);
+
+  // Gelombang cahaya: mulai sesudah sel terakhir mendarat; melintasi indeks 0..total-1
+  // lalu jeda sebentar (total+18 langkah) sebelum mengulang.
+  const lastRevealFrame = filled > 0 ? revealFrameOf(filled - 1) : 0;
+  const sinceFull = frame - (lastRevealFrame + 14);
+  const WAVE_SPEED = 0.32; // sel per frame
+  const wavePos = sinceFull > 0 ? (sinceFull * WAVE_SPEED) % (total + 18) : -99;
 
   const gridH = height * 0.46;
   const cellW = Math.min((width * 0.78) / (cols * 1.12), gridH / (rows * (cellRatio + 0.12)));
@@ -69,6 +82,7 @@ export const GridCells = ({ width, height, durationInFrames, params = {}, palett
               : 1;
             // Sel kosong tetap terlihat; sel terisi bernapas berurutan (gelombang).
             const breathe = isFilled ? idleScale(frame, i * 0.45, isSpecial ? 0.09 : 0.03) : 1;
+            const w = wave && isFilled ? Math.max(0, 1 - Math.abs(wavePos - i) / 2.5) : 0;
             return (
               <div
                 key={i}
@@ -77,7 +91,8 @@ export const GridCells = ({ width, height, durationInFrames, params = {}, palett
                   height: cellH,
                   borderRadius: cellW * 0.15,
                   background: isSpecial ? palette.ok || "#22C55E" : isFilled ? fill : emptyColor,
-                  transform: `scale(${(isFilled ? 0.7 + 0.3 * pop : 1) * breathe * (isSpecial ? 1.1 : 1)})`,
+                  transform: `scale(${(isFilled ? 0.7 + 0.3 * pop : 1) * breathe * (isSpecial ? 1.1 : 1) * (1 + 0.1 * w)})`,
+                  filter: w > 0 ? `brightness(${1 + 0.3 * w})` : undefined,
                   zIndex: isSpecial ? 1 : 0,
                   display: "flex",
                   flexWrap: "wrap",

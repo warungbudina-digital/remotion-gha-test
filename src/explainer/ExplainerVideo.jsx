@@ -11,7 +11,7 @@
 // FALLBACK SENGAJA: rentang frame yg tak dicakup `scenes[]` manapun (atau
 // scene dgn `template` yg tak terdaftar di TEMPLATES) cukup tampilkan caption
 // track seperti biasa -- scene-spec BOLEH parsial/sparse, nol crash.
-import { AbsoluteFill, Sequence } from "remotion";
+import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
 import { CounterReveal } from "./templates/CounterReveal.jsx";
 import { CompareSplit } from "./templates/CompareSplit.jsx";
 import { ChecklistIcons } from "./templates/ChecklistIcons.jsx";
@@ -27,6 +27,7 @@ import { TimelineCut } from "./templates/TimelineCut.jsx";
 import { LevelMeters } from "./templates/LevelMeters.jsx";
 import { EditCompare } from "./templates/EditCompare.jsx";
 import { PhoneSafeZone } from "./templates/PhoneSafeZone.jsx";
+import { DialogBubbles } from "./templates/DialogBubbles.jsx";
 import { SceneShell } from "./SceneShell.jsx";
 import { ExplainerCaption } from "./ExplainerCaption.jsx";
 import { ChapterBar } from "./ChapterBar.jsx";
@@ -49,6 +50,43 @@ export const TEMPLATES = {
   "level-meters": LevelMeters,
   "edit-compare": EditCompare,
   "phone-safezone": PhoneSafeZone,
+  "dialog-bubbles": DialogBubbles,
+};
+
+// Ambient -- partikel kecil redup yang melayang pelan DI BELAKANG semua scene & caption, supaya
+// tidak ada frame yang 100% diam (termasuk rentang caption-only). Murni deterministik dari
+// frame (nol Math.random: posisi dari deret golden-ratio). Opacity sengaja sangat rendah.
+// Opsional lewat `scenespec.ambient`: false = mati; {count?, opacity?} = atur; kosong = default.
+const fract = (x) => x - Math.floor(x);
+const Ambient = ({ width, height, color, count = 18, opacity = 0.07 }) => {
+  const frame = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden" }}>
+      {Array.from({ length: count }).map((_, i) => {
+        const size = height * (0.004 + 0.006 * fract(i * 0.7548776662));
+        const speed = height * (0.00018 + 0.00032 * fract(i * 0.5698402909)); // px/frame, naik pelan
+        const x0 = fract(i * 0.6180339887) * width;
+        const y0 = fract(i * 0.3247179572 + 0.17) * height;
+        const y = (((y0 - frame * speed) % height) + height) % height;
+        const x = x0 + Math.sin(frame / 90 + i * 1.3) * width * 0.012;
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: x,
+              top: y,
+              width: size,
+              height: size,
+              borderRadius: "50%",
+              background: color,
+              opacity: opacity * (0.55 + 0.45 * Math.sin(frame / 50 + i)),
+            }}
+          />
+        );
+      })}
+    </AbsoluteFill>
+  );
 };
 
 export const ExplainerVideo = ({ width, height, captions, scenespec }) => {
@@ -60,6 +98,15 @@ export const ExplainerVideo = ({ width, height, captions, scenespec }) => {
 
   return (
     <AbsoluteFill style={{ background: bg }}>
+      {spec.ambient !== false && (
+        <Ambient
+          width={width}
+          height={height}
+          color={palette.text || "#FFFFFF"}
+          count={(spec.ambient && spec.ambient.count) || 18}
+          opacity={(spec.ambient && spec.ambient.opacity) || 0.07}
+        />
+      )}
       {scenes.map((s, i) => {
         const Comp = TEMPLATES[s.template];
         if (!Comp) return null; // template tak dikenal -> skip diam2, caption tetap tampil

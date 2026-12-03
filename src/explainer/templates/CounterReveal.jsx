@@ -3,12 +3,22 @@
 // "~Rp30 juta"), tapi reusable utk adegan lain yg butuh reveal-angka (CPM,
 // studi kasus, dll) -- itu tujuannya, bukan 1 komponen per adegan.
 //
-// params: { label, target, prefix="", suffix="", note="", decimals=0, footnote? }
+// REVISI 2026-12 (pacing): TIMING count-up TIDAK diubah (tetap mulai di frame 0
+// scene, selesai ~1,6 dtk) karena SFX tick+ding diturunkan otomatis dari awal
+// scene oleh pipeline lain. Yang ditambah hanya gerak SESUDAH angka mendarat:
+// dua ring denyut bergantian di sekeliling angka (tiap ~2 dtk) + label/catatan
+// ikut melayang halus -- supaya angka tidak membeku selama narator masih bicara.
+//
+// params: { label, target, prefix="", suffix="", note="", decimals=0, footnote?, pulse? }
+//   pulse = true (default) | false -> matikan ring denyut
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { sansFont } from "../../ReproVideo.jsx";
 import { Stage } from "../Stage.jsx";
 import { idleY, idleScale } from "../motion.js";
 import { Footnote } from "./Text.jsx";
+
+const PULSE_PERIOD = 66; // frame, ~2,2 dtk per ring
+const RING_COUNT = 2;
 
 export const CounterReveal = ({ durationInFrames, width, height, params = {}, palette = {} }) => {
   const frame = useCurrentFrame();
@@ -20,8 +30,8 @@ export const CounterReveal = ({ durationInFrames, width, height, params = {}, pa
     suffix = "",
     note = "",
     decimals = 0,
+    pulse = true,
   } = params;
-  const bg = palette.bg || "#0F172A";
   const text = palette.text || "#FFFFFF";
   const highlight = palette.highlight || "#FACC15";
 
@@ -36,12 +46,16 @@ export const CounterReveal = ({ durationInFrames, width, height, params = {}, pa
     extrapolateRight: "clamp",
   });
 
+  const fontSize = height * 0.14;
+  const landed = frame - countFrames; // >0 setelah angka mendarat
+
   return (
     <Stage width={width} height={height}>
       {label && (
         <div
           style={{
             opacity: labelFade,
+            transform: `translateY(${idleY(frame, height, 2, 0.004)}px)`,
             color: text,
             fontFamily: sansFont,
             fontSize: height * 0.045,
@@ -53,25 +67,51 @@ export const CounterReveal = ({ durationInFrames, width, height, params = {}, pa
           {label}
         </div>
       )}
-      <div
-        style={{
-          transform: `translateY(${idleY(frame, height)}px) scale(${scale * idleScale(frame)})`,
-          color: highlight,
-          fontFamily: sansFont,
-          fontWeight: 800,
-          fontSize: height * 0.14,
-          lineHeight: 1,
-          textAlign: "center",
-        }}
-      >
-        {prefix}
-        {decimals > 0 ? value.toFixed(decimals) : Math.round(value).toLocaleString("id-ID")}
-        {suffix}
+      <div style={{ position: "relative", display: "inline-block" }}>
+        {pulse &&
+          landed > 0 &&
+          Array.from({ length: RING_COUNT }).map((_, r) => {
+            const t = ((landed + r * (PULSE_PERIOD / RING_COUNT)) % PULSE_PERIOD) / PULSE_PERIOD; // 0..1
+            const grow = fontSize * (0.1 + 0.36 * t);
+            return (
+              <div
+                key={r}
+                style={{
+                  position: "absolute",
+                  left: -grow,
+                  right: -grow,
+                  top: -grow * 0.35,
+                  bottom: -grow * 0.35,
+                  borderRadius: fontSize,
+                  border: `${Math.max(2, height * 0.004)}px solid ${highlight}`,
+                  boxSizing: "border-box",
+                  opacity: 0.5 * (1 - t) * Math.min(1, landed / 8),
+                  pointerEvents: "none",
+                }}
+              />
+            );
+          })}
+        <div
+          style={{
+            transform: `translateY(${idleY(frame, height)}px) scale(${scale * idleScale(frame)})`,
+            color: highlight,
+            fontFamily: sansFont,
+            fontWeight: 800,
+            fontSize,
+            lineHeight: 1,
+            textAlign: "center",
+          }}
+        >
+          {prefix}
+          {decimals > 0 ? value.toFixed(decimals) : Math.round(value).toLocaleString("id-ID")}
+          {suffix}
+        </div>
       </div>
       {note && (
         <div
           style={{
             opacity: labelFade,
+            transform: `translateY(${idleY(frame, height, 4, 0.004)}px)`,
             color: text,
             fontFamily: sansFont,
             fontSize: height * 0.032,
