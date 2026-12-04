@@ -31,6 +31,7 @@ import { DialogBubbles } from "./templates/DialogBubbles.jsx";
 import { SceneShell } from "./SceneShell.jsx";
 import { ExplainerCaption } from "./ExplainerCaption.jsx";
 import { ChapterBar } from "./ChapterBar.jsx";
+import { BrollLayer } from "./BrollLayer.jsx";
 
 // Registry template -- nambah template BARU = 1 file baru di templates/ + 1
 // baris di sini, TANPA ubah apa pun yg lain (scenes lama tetap jalan).
@@ -98,6 +99,7 @@ export const ExplainerVideo = ({ width, height, captions, scenespec }) => {
 
   return (
     <AbsoluteFill style={{ background: bg }}>
+      <BrollLayer broll={spec.broll} />
       {spec.ambient !== false && (
         <Ambient
           width={width}
