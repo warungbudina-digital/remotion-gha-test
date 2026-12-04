@@ -133,6 +133,39 @@ Opsional: kalau sebuah ZIP handoff menyertakan folder `sfx/` (lihat
 ada tetap utuh) — untuk override pilihan file SFX spesifik per-scene. Kalau
 file itu tidak ada, auto-derivasi di atas tetap jalan dengan pilihan default.
 
+## B-roll (opsional, lapis DI BELAKANG semua grafik)
+
+```json
+{
+  "broll": [
+    { "from_frame": 0, "duration_frames": 300, "kind": "video", "src": "https://...mp4" },
+    { "from_frame": 300, "duration_frames": 180, "kind": "photo", "src": "https://...jpg" },
+    { "from_frame": 480, "duration_frames": 240, "kind": "still", "src": "https://...mp4", "freeze_at": 15 }
+  ]
+}
+```
+
+- Array TERPISAH dari `scenes[]` — di-key per RENTANG FRAME sendiri (frame
+  global, sama satuan dgn `scenes[].from_frame`), BUKAN per indeks scene.
+  Boleh tumpang tindih dgn scene manapun, boleh sebagian video saja yg
+  punya entri (parsial aman, sama prinsip dgn `scenes[]`).
+- `kind`: `"video"` (`OffthreadVideo` loop natural, SELALU `muted` — audio
+  asli klip tak boleh tabrakan dgn SFX mux pasca-render), `"photo"`
+  (`Img`, statis), `"still"` (`Freeze` 1 frame dari sebuah video di
+  `freeze_at`, default 15 — buat klip yg lebih pendek dari durasi fase,
+  drpd loop janggal).
+- Overlay gelap+blur ringan OTOMATIS ditempel tiap item (`BrollLayer.jsx`)
+  supaya caption/grafik di atasnya tetap terbaca — nol konfigurasi
+  tambahan perlu ditulis di sini.
+- `src` HARUS URL publik (CDN Pexels/Pixabay dsb) yg bisa diakses runner
+  GHA saat render — bukan path lokal, bukan base64 (lihat batas payload
+  `workflow_dispatch` ~65rb karakter, alasan kenapa b-roll di-stream dari
+  URL bukan di-embed).
+- Tak ada field ini / array kosong = nol render, identik perilaku lama.
+  URL mati/kedaluwarsa HARUS sudah disaring SEBELUM dispatch (di luar
+  repo ini, lihat resolver di `viral-pipeline`) — Remotion sendiri tak
+  retry/fallback kalau 1 URL gagal dimuat.
+
 ## Non-goals
 
 Scene-spec TIDAK pernah mengubah timing (`from_frame`/`duration_frames`
