@@ -27,6 +27,14 @@ if (scenespecPath) {
   inputProps.scenespec = JSON.parse(fs.readFileSync(scenespecPath, "utf-8"));
 }
 
+// __frameRange opsional: [start, end] (inklusif), ditaruh AS-IS di props.json
+// oleh pemanggil -- dibaca+dibuang dari sini sebelum props dilempar ke
+// selectComposition/renderMedia (bukan field composition asli, jangan ikut
+// ke calculateMetadata). Dipakai utk uji cepat rentang pendek (loop seam,
+// fetch broll remote) TANPA ubah workflow_dispatch input GitHub Actions.
+const frameRange = inputProps.__frameRange;
+if (frameRange) delete inputProps.__frameRange;
+
 const outDir = path.join(process.cwd(), "out");
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -44,6 +52,7 @@ const composition = await selectComposition({
 });
 
 const start = Date.now();
+let lastLog = 0;
 await renderMedia({
   composition,
   serveUrl: bundleLocation,
@@ -51,6 +60,16 @@ await renderMedia({
   codec: "h264",
   outputLocation: path.join(outDir, outName),
   chromiumOptions: { ignoreCertificateErrors: true },
+  ...(frameRange ? { frameRange } : {}),
+  onProgress: ({ renderedFrames, encodedFrames }) => {
+    const now = Date.now();
+    if (now - lastLog >= 30_000) {
+      lastLog = now;
+      console.log(
+        `progress: rendered=${renderedFrames} encoded=${encodedFrames} elapsed=${Math.round((now - start) / 1000)}s`
+      );
+    }
+  },
 });
 const stat = fs.statSync(path.join(outDir, outName));
 console.log(
