@@ -28,6 +28,13 @@ import { LevelMeters } from "./templates/LevelMeters.jsx";
 import { EditCompare } from "./templates/EditCompare.jsx";
 import { PhoneSafeZone } from "./templates/PhoneSafeZone.jsx";
 import { DialogBubbles } from "./templates/DialogBubbles.jsx";
+import { ChapterTitle } from "./templates/ChapterTitle.jsx";
+import { FactSheet } from "./templates/FactSheet.jsx";
+import { VolumeRows } from "./templates/VolumeRows.jsx";
+import { SegmentBar } from "./templates/SegmentBar.jsx";
+import { DataTable } from "./templates/DataTable.jsx";
+import { FunnelDrop } from "./templates/FunnelDrop.jsx";
+import { PhaseRoadmap } from "./templates/PhaseRoadmap.jsx";
 import { SceneShell } from "./SceneShell.jsx";
 import { ExplainerCaption } from "./ExplainerCaption.jsx";
 import { ChapterBar } from "./ChapterBar.jsx";
@@ -52,6 +59,13 @@ export const TEMPLATES = {
   "edit-compare": EditCompare,
   "phone-safezone": PhoneSafeZone,
   "dialog-bubbles": DialogBubbles,
+  "chapter-title": ChapterTitle,
+  "fact-sheet": FactSheet,
+  "volume-rows": VolumeRows,
+  "segment-bar": SegmentBar,
+  "data-table": DataTable,
+  "funnel-drop": FunnelDrop,
+  "phase-roadmap": PhaseRoadmap,
 };
 
 // Ambient -- partikel kecil redup yang melayang pelan DI BELAKANG semua scene & caption, supaya

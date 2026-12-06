@@ -68,8 +68,17 @@ file sekaligus, pada frame-space yang sama:
 | `level-meters` | `LevelMeters.jsx` | `{title?, meters:[{label, before, after, focus?}], changeAt, beforeLabel, afterLabel, footnote?}` | Keseimbangan audio |
 | `edit-compare` | `EditCompare.jsx` | `{title?, left:{label}, right:{label}, note?:{text, at}, footnote?}` | Ramai efek vs bersih (tanpa strobo) |
 | `phone-safezone` | `PhoneSafeZone.jsx` | `{zones:{top,bottom,side:{label,at}}, safe:{label,at}, sticker?:{text,badAt,moveAt}, footnote?}` | Safe zone |
+| `chapter-title` | `ChapterTitle.jsx` | `{number?, kicker?, title, subtitle?, footnote?}` | Kartu pembuka bab/segmen (lencana nomor, judul, garis aksen) |
+| `fact-sheet` | `FactSheet.jsx` | `{title?, rows:[{label, value, at?, emphasis?}], footnote?, focus?}` | Lembar fakta: baris muncul mengikuti narasi (brief campaign, spesifikasi). `emphasis:true` = nilai berwarna `ok` |
+| `volume-rows` | `VolumeRows.jsx` | `{title?, rows:[{label, sub?, total, hits?:[indeks], perLine?, tag?, at?, hitAt?, result?:{text, at?, tone?:"ok"\|"bad"}}], footnote?}` | Jumlah percobaan vs hasil (1 video sempurna vs 10 video) |
+| `segment-bar` | `SegmentBar.jsx` | `{title?, segments:[{label, sub?, note?, weight, at?, tone?:"hi"\|"ok"\|"bad"\|"neutral"}], minShare?, cycle?, footnote?}` | Satu batang terbagi proporsional (struktur video, porsi 70/30). `weight` hanya proporsi gambar |
+| `data-table` | `DataTable.jsx` | `{title?, columns:[{label, at?}], rows:[{cells[], at?, highlight?, hiAt?, cellAt?[]}], footnote?}` | Tabel/spreadsheet. Baris semua-`""` = kerangka; `cellAt[]` = frame lokal per-sel (sel terisi bertahap) |
+| `funnel-drop` | `FunnelDrop.jsx` | `{title?, stages:[{value, label, at?, share?, goal?}], cta?:{text, at?}, footnote?}` | Corong penyusutan; tahap `goal` menyala |
+| `phase-roadmap` | `PhaseRoadmap.jsx` | `{title?, phases:[{label, goal?, state?:"active"\|"done"\|"idle", bullets?:[{text, at?}]}], footnote?}` | Roadmap fase berdampingan; fase `active` melebar + butir mengikuti narasi. Dipakai ulang di beberapa scene berurutan dgn `state` berbeda |
 
 Semua `at`/`pickAt`/`changeAt`/`badAt`/`moveAt`/`drainEnd`/`revealStart`/`revealEnd`/`revealAt` = frame **lokal** scene (frame global dikurangi `from_frame` scene) dan opsional kecuali disebut lain.
+
+Ketujuh template baru (`chapter-title` s/d `phase-roadmap`) murni generik: semua teks lewat `params`, semua warna lewat `palette` — nol nama karakter/warna hardcoded, semua animasi dari `useCurrentFrame`. Daftar `at` di tiap template wajib naik (urut waktu).
 
 Param opsional baru di template lama: `counter-reveal.footnote`; `checklist-icons.items[].at`, `footnote`; `compare-split.left/right.at[]` (per bullet); `grid-cells.revealStart/revealEnd/revealAt/cellText/cellRatio/special/stamp/footnote`.
 
