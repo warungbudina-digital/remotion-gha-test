@@ -15,17 +15,23 @@
 // akhir tanpa ini. Loop tanpa `times` otomatis mengulang sampai Sequence induk
 // berakhir, jadi aman dipasang walau loop_frames >= durationInFrames (putar 1x biasa).
 //
-// Dimmer (overlay gelap + blur ringan) WAJIB di tiap item -- b-roll mentah di
-// belakang teks caption/grafik bikin kontras jelek; ini juga yang bikin biaya
-// render terkendali (blur ringan, bukan blur berat tiap frame).
+// Dimmer (overlay gelap polos, opacity 0.65) WAJIB di tiap item -- b-roll
+// mentah di belakang teks caption/grafik bikin kontras jelek. SENGAJA TANPA
+// backdropFilter blur (diukur 2x: kontrol 22dtk -> +blur(6px) 71dtk [3,2x] ->
+// tanpa blur 33dtk [1,5x, final dipakai] -- lihat memori
+// project_remotion_broll_feature.md). Diverifikasi ULANG 2026-12-09: full
+// render job-10 (60.897 frame) dgn blur dikembalikan overrun >150mnit GHA
+// timeout (mati di 72% progress, proyeksi ~206mnit vs batas 150mnit) --
+// blur CSS/backdropFilter penuh-layar TETAP tak layak pada durasi video
+// sepanjang ini. Kontras caption diperkuat di ExplainerCaption.jsx (scrim
+// kecil di belakang teks, bukan blur seluruh frame) -- jauh lebih murah
+// krn cuma kotak solid kecil, bukan filter raster penuh-frame.
 import { AbsoluteFill, Sequence, OffthreadVideo, Img, Freeze, Loop } from "remotion";
 
 const Dimmer = () => (
   <AbsoluteFill
     style={{
-      background: "rgba(0,0,0,0.55)",
-      backdropFilter: "blur(6px)",
-      WebkitBackdropFilter: "blur(6px)",
+      background: "rgba(0,0,0,0.65)",
     }}
   />
 );

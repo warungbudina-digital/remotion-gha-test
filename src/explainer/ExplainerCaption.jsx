@@ -15,7 +15,7 @@ export const fitCaptionSize = (text, width, height) => {
   return Math.max(min, Math.min(base, fit));
 };
 
-export const ExplainerCaption = ({ text, durationInFrames, width, height, color }) => {
+export const ExplainerCaption = ({ text, durationInFrames, width, height, color, scrim }) => {
   const fontSize = fitCaptionSize(text, width, height);
   return (
     <AbsoluteFill
@@ -35,6 +35,21 @@ export const ExplainerCaption = ({ text, durationInFrames, width, height, color 
             WebkitTextStroke: `${Math.max(2, Math.round(fontSize * 0.06))}px #000000`,
             paintOrder: "stroke fill",
             width: width * 0.82,
+            boxSizing: "border-box",
+            // `scrim` HANYA nyala kalau scenespec.broll non-kosong (lihat
+            // ExplainerVideo.jsx) -- job tanpa b-roll nol berubah (additive).
+            // Kotak solid kecil, BUKAN blur: stroke teks saja pernah cukup di
+            // atas bg gelap polos, tapi foto/video b-roll di belakangnya jauh
+            // lebih ramai (teks UI, chart, dsb) -- kotak ini nambah kontras
+            // tanpa biaya render berarti (lihat BrollLayer.jsx soal kenapa
+            // blur penuh-frame dihindari).
+            ...(scrim
+              ? {
+                  background: "rgba(0,0,0,0.55)",
+                  borderRadius: Math.round(fontSize * 0.3),
+                  padding: `${Math.round(fontSize * 0.3)}px 0`,
+                }
+              : {}),
           }}
         >
           {text}
