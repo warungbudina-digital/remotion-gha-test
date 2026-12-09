@@ -23,7 +23,9 @@ import { AbsoluteFill, Sequence, OffthreadVideo, Img, Freeze, Loop } from "remot
 const Dimmer = () => (
   <AbsoluteFill
     style={{
-      background: "rgba(0,0,0,0.65)",
+      background: "rgba(0,0,0,0.55)",
+      backdropFilter: "blur(6px)",
+      WebkitBackdropFilter: "blur(6px)",
     }}
   />
 );
