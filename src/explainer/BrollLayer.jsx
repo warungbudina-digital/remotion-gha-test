@@ -44,8 +44,7 @@ const Dimmer = () => (
 const CaptionScrim = () => (
   <AbsoluteFill
     style={{
-      top: `${ZONE.captionTop * 100}%`,
-      background: "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 35%, rgba(0,0,0,0.55) 100%)",
+      background: `linear-gradient(to bottom, rgba(0,0,0,0) ${(ZONE.captionTop - 0.08) * 100}%, rgba(0,0,0,0.55) ${ZONE.captionTop * 100}%, rgba(0,0,0,0.55) 100%)`,
     }}
   />
 );
