@@ -23,15 +23,29 @@
 // render job-10 (60.897 frame) dgn blur dikembalikan overrun >150mnit GHA
 // timeout (mati di 72% progress, proyeksi ~206mnit vs batas 150mnit) --
 // blur CSS/backdropFilter penuh-layar TETAP tak layak pada durasi video
-// sepanjang ini. Kontras caption diperkuat di ExplainerCaption.jsx (scrim
-// kecil di belakang teks, bukan blur seluruh frame) -- jauh lebih murah
-// krn cuma kotak solid kecil, bukan filter raster penuh-frame.
+// sepanjang ini.
+//
+// CaptionScrim -- gradien statis (bukan filter, bukan di dalam CaptionFrame
+// yg animasi scale/opacity per caption) menutupi zona caption (ZONE.captionTop
+// ke bawah, lihat motion.js) biar teks tetap terbaca di atas b-roll ramai
+// (teks UI, chart, dsb). Statis sepanjang durasi item b-roll -- nol per-frame
+// flicker/pulse ikut ganti-caption, nol biaya filter raster.
 import { AbsoluteFill, Sequence, OffthreadVideo, Img, Freeze, Loop } from "remotion";
+import { ZONE } from "./motion.js";
 
 const Dimmer = () => (
   <AbsoluteFill
     style={{
       background: "rgba(0,0,0,0.65)",
+    }}
+  />
+);
+
+const CaptionScrim = () => (
+  <AbsoluteFill
+    style={{
+      top: `${ZONE.captionTop * 100}%`,
+      background: "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 35%, rgba(0,0,0,0.55) 100%)",
     }}
   />
 );
@@ -70,6 +84,7 @@ export const BrollLayer = ({ broll }) => {
             <AbsoluteFill style={{ overflow: "hidden" }}>
               <BrollItem item={item} />
               <Dimmer />
+              <CaptionScrim />
             </AbsoluteFill>
           </Sequence>
         );

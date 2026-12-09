@@ -110,7 +110,6 @@ export const ExplainerVideo = ({ width, height, captions, scenespec }) => {
   const characters = spec.characters || [];
   const scenes = spec.scenes || [];
   const bg = palette.bg || "#0F172A";
-  const hasBroll = Array.isArray(spec.broll) && spec.broll.length > 0;
 
   return (
     <AbsoluteFill style={{ background: bg }}>
@@ -144,7 +143,7 @@ export const ExplainerVideo = ({ width, height, captions, scenespec }) => {
       })}
       {(captions || []).map((c, i) => (
         <Sequence key={"cap" + i} from={c.from_frame} durationInFrames={c.duration_frames}>
-          <ExplainerCaption text={c.text} durationInFrames={c.duration_frames} width={width} height={height} color={palette.text} scrim={hasBroll} />
+          <ExplainerCaption text={c.text} durationInFrames={c.duration_frames} width={width} height={height} color={palette.text} />
         </Sequence>
       ))}
       <ChapterBar width={width} height={height} chapters={spec.chapters} palette={palette} />
