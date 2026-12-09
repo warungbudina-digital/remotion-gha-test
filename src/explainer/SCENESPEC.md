@@ -163,9 +163,13 @@ file itu tidak ada, auto-derivasi di atas tetap jalan dengan pilihan default.
   (`Img`, statis), `"still"` (`Freeze` 1 frame dari sebuah video di
   `freeze_at`, default 15 — buat klip yg lebih pendek dari durasi fase,
   drpd loop janggal).
-- Overlay gelap+blur ringan OTOMATIS ditempel tiap item (`BrollLayer.jsx`)
+- Overlay gelap polos (`Dimmer`, opacity 0.65) + gradien statis di zona
+  caption (`CaptionScrim`) OTOMATIS ditempel tiap item (`BrollLayer.jsx`)
   supaya caption/grafik di atasnya tetap terbaca — nol konfigurasi
-  tambahan perlu ditulis di sini.
+  tambahan perlu ditulis di sini. SENGAJA TANPA `backdropFilter` blur:
+  diukur 2x (2026-12-04 & 2026-12-09) blur penuh-frame ~3,2x lebih
+  lambat di Chromium headless, cukup utk bikin render job panjang
+  (60rb+ frame) kena timeout 150mnit workflow GHA.
 - `src` HARUS URL publik (CDN Pexels/Pixabay dsb) yg bisa diakses runner
   GHA saat render — bukan path lokal, bukan base64 (lihat batas payload
   `workflow_dispatch` ~65rb karakter, alasan kenapa b-roll di-stream dari
