@@ -14,7 +14,8 @@ export const StepCards = ({ width, height, params = {}, palette = {} }) => {
   const ink = palette.bg || "#0F172A";
   const hi = palette.highlight || "#FACC15";
   const ok = palette.ok || "#22C55E";
-  const w = Math.min(width * 0.22, (width * 0.76) / Math.max(1, cards.length));
+  // Lebar kartu memperhitungkan jarak antar-kartu supaya deret tetap di dalam margin aman 6%.
+  const w = Math.min(width * 0.22, (width * 0.88 - width * 0.035 * Math.max(0, cards.length - 1)) / Math.max(1, cards.length));
 
   return (
     <Stage width={width} height={height} gap={0.04}>
@@ -52,7 +53,7 @@ export const StepCards = ({ width, height, params = {}, palette = {} }) => {
                     <span style={{ color: ink, fontWeight: 800, fontSize: height * 0.05 }}>{i + 1}</span>
                   )}
                 </div>
-                <div style={{ color: text, fontWeight: 800, fontSize: height * 0.036 }}>{c.label}</div>
+                <div style={{ color: text, fontWeight: 800, fontSize: height * 0.036, textAlign: "center", padding: `0 ${width * 0.008}px` }}>{c.label}</div>
               </div>
             </div>
           );

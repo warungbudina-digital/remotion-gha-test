@@ -82,6 +82,12 @@ Ketujuh template baru (`chapter-title` s/d `phase-roadmap`) murni generik: semua
 
 Param opsional baru di template lama: `counter-reveal.footnote`; `checklist-icons.items[].at`, `footnote`; `compare-split.left/right.at[]` (per bullet); `grid-cells.revealStart/revealEnd/revealAt/cellText/cellRatio/special/stamp/footnote`.
 
+## Catatan revisi job-15 (2026-12-12)
+
+- `ChapterBar.jsx`: bar disembunyikan selama frame < `chapters[0].from_frame` (sebelumnya bab 1 menyala sejak frame 0). Spec lama yang bab pertamanya mulai di frame 0 (mis. job-3) tampil identik. Dipakai job-15 agar hook/pengantar tanpa penanda bab.
+- `templates/StepCards.jsx`: lebar kartu kini memperhitungkan jarak antar-kartu (deret 5 kartu tetap di dalam margin aman 6%) dan label kartu rata-tengah. Tidak ada param baru.
+- Tidak ada template baru; job-15 memakai 10 dari 22 template yang ada.
+
 ## Zona layout (fraksi kanvas, `motion.js`)
 
 | Zona | y atas | y bawah | Piksel pada 1080 | Isi |

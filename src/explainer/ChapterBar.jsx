@@ -14,6 +14,9 @@ export const ChapterBar = ({ width, height, chapters, palette = {} }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (!chapters || !chapters.length) return null;
+  // Sebelum bab pertama mulai (mis. intro/hook), bar disembunyikan -- jangan menyorot bab 1 lebih awal.
+  // Aman untuk spec lama: bab pertama job-3 mulai di frame 0.
+  if (frame < chapters[0].from_frame) return null;
 
   const text = palette.text || "#FFFFFF";
   const highlight = palette.highlight || "#FACC15";
