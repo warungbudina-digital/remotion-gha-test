@@ -80,6 +80,7 @@ file sekaligus, pada frame-space yang sama:
 | `event-timeline` | `EventTimeline.jsx` | `{title?, events:[{date, text, at?, tone?}], footnote?}` | Garis waktu vertikal (portrait). Font menyusut otomatis bila banyak teks |
 | `bar-shift` | `BarShift.jsx` | `{title?, bars:[{label, from, to, fromLabel, toLabel, tone?}], changeAt, beforeLabel?, afterLabel?, footnote?}` | Batang bergeser dari nilai awal ke akhir (tarif, waktu tempuh). `from`/`to` = 0..1 proporsi gambar; angka tampil dari `fromLabel`/`toLabel` |
 | `fact-stack` | `FactStack.jsx` | `{title?, rows:[{label, value, at?, emphasis?, tone?}], footnote?}` | Daftar fakta vertikal (label kecil di atas nilai besar) utk layar sempit; pengganti `fact-sheet` di portrait. Autofit tinggi |
+| `step-stack` | `StepStack.jsx` | `{title?, cards:[{label, state?:"idle"\|"active"\|"done", at?}], cta?:{text, at?}, footnote?}` | Deret kartu bernomor VERTIKAL (peta materi, transisi bab, rangkuman); pengganti `step-cards` di portrait. (TOOL-GENERATED, lihat catatan di bawah) |
 
 Semua `at`/`pickAt`/`changeAt`/`badAt`/`moveAt`/`drainEnd`/`revealStart`/`revealEnd`/`revealAt` = frame **lokal** scene (frame global dikurangi `from_frame` scene) dan opsional kecuali disebut lain.
 
@@ -101,6 +102,16 @@ Param opsional baru di template lama: `counter-reveal.footnote`; `checklist-icon
 - `ExplainerCaption`: lebar teks 0,82 -> 0,88 (masih di dalam margin aman 6%).
   Catatan: di 720px lebar, caption >~36 karakter tetap jatuh ke 3 baris pada font minimum 4% (muat di zona caption 0,785-0,935 tapi melanggar "maks 2 baris"). Dua aturan itu tak bisa dipenuhi bersamaan utk caption 40-52 karakter pada lebar ini.
 - Dua "celah nyata" di BRIEFING §5 (idle motion hilang, pengaman caption panjang) ternyata SUDAH tertangani di kode yang dikirim (`CounterReveal` ring denyut, `ChecklistIcons`/`GridCells`/`CompareSplit` sorotan+idle, `ExplainerCaption` autoshrink). Tidak diubah ulang.
+
+## Catatan `step-stack` (2026-12-20) -- hasil tool "tambah template baru"
+
+`StepStack` adalah hasil generate qwen2.5-coder:14b-instruct (tool
+`remotion_coder_client.py`/`generate_new_template.py`, lihat memory
+`project_remotion_coder_colab_eval.md`) menggunakan grounding LANGSUNG dari
+kontrak di atas + `StepCards.jsx`/`FactStack.jsx` sbg contoh. Linter auto-fix
+import berjalan tapi 0/3 sampel butuh tambalan (model sudah lengkap). **BELUM
+diverifikasi render portrait** saat tabel di atas ditulis -- lihat hasil
+render-check sebelum dianggap final (lihat PR/commit message utk status).
 
 ## Zona layout (fraksi kanvas, `motion.js`)
 
