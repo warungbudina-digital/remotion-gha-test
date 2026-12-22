@@ -40,6 +40,12 @@ import { FlowNodes } from "./templates/FlowNodes.jsx";
 import { EventTimeline } from "./templates/EventTimeline.jsx";
 import { BarShift } from "./templates/BarShift.jsx";
 import { FactStack } from "./templates/FactStack.jsx";
+// -- EVAL ONLY (job-31-main, belum direview manusia -- lihat
+// colab-experiments/remotion-coder/job-31-main-eval/SUMMARY.md) --
+import { ConfirmGateV2 } from "./templates/ConfirmGateV2.jsx";
+import { ConfirmGateV3 } from "./templates/ConfirmGateV3.jsx";
+import { VariantGalleryV2 } from "./templates/VariantGalleryV2.jsx";
+import { VariantGalleryV3 } from "./templates/VariantGalleryV3.jsx";
 import { SceneShell } from "./SceneShell.jsx";
 import { ExplainerCaption } from "./ExplainerCaption.jsx";
 import { ChapterBar } from "./ChapterBar.jsx";
@@ -76,6 +82,11 @@ export const TEMPLATES = {
   "event-timeline": EventTimeline,
   "bar-shift": BarShift,
   "fact-stack": FactStack,
+  // -- EVAL ONLY job-31-main, belum direview manusia --
+  "confirm-gate-v2": ConfirmGateV2,
+  "confirm-gate-v3": ConfirmGateV3,
+  "variant-gallery-v2": VariantGalleryV2,
+  "variant-gallery-v3": VariantGalleryV3,
 };
 
 // Ambient -- partikel kecil redup yang melayang pelan DI BELAKANG semua scene & caption, supaya
