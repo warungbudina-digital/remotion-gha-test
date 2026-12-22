@@ -34,10 +34,18 @@ file sekaligus, pada frame-space yang sama:
 
 - `palette`/`characters`/`chapters` **semua opsional** (ada default masuk
   akal kalau kosong, atau nol render untuk `chapters`).
-- `scenes` **wajib ada sebagai array**, tapi **boleh parsial/kosong** —
-  rentang frame yang tidak dicakup satu pun scene (atau scene dengan
-  `template` yang tak dikenal) otomatis fallback ke **caption-only**, nol
-  error. Jadi aman menulis scene-spec sedikit demi sedikit.
+- `scenes` **wajib ada sebagai array**. Komponen render sendiri BISA fallback
+  ke **caption-only** untuk rentang frame yang tidak dicakup satu pun scene
+  (atau scene dengan `template` yang tak dikenal) — TAPI endpoint
+  `/api/remotion/jobs/<id>/render` di `remotion_api.py` **memvalidasi ketat
+  scenes[] WAJIB menutup PERSIS 0..total_frames, nol gap/overlap**, sejak
+  19/12 (insiden job-26: scenespec yang cuma menutup sebagian lolos submit,
+  baru ketahuan tak sinkron SETELAH render selesai+dipush). Jadi dalam
+  praktiknya, kalau scenespec ini mau dikirim lewat endpoint itu, **scenes[]
+  TAK BOLEH ada gap** — urutkan by `from_frame`, scene berikutnya mulai
+  PERSIS di titik scene sebelumnya berakhir, scene terakhir berakhir PERSIS
+  di `total_frames`. Cara aman menutup rentang yang tak perlu overlay: cukup
+  perpanjang `duration_frames` scene tetangga, jangan dihilangkan dari array.
 - `from_frame`/`duration_frames` dalam **frame** (bukan detik), fps sama
   dengan `remotion-props.json` pasangannya (konvensi proyek ini = 30fps).
 - `characters[].accessory` opsional, string. Baru `"clipboard"` yang
@@ -177,7 +185,8 @@ file itu tidak ada, auto-derivasi di atas tetap jalan dengan pilihan default.
 - Array TERPISAH dari `scenes[]` — di-key per RENTANG FRAME sendiri (frame
   global, sama satuan dgn `scenes[].from_frame`), BUKAN per indeks scene.
   Boleh tumpang tindih dgn scene manapun, boleh sebagian video saja yg
-  punya entri (parsial aman, sama prinsip dgn `scenes[]`).
+  punya entri (parsial aman di sini -- beda dari `scenes[]`, yang WAJIB
+  menutup 0..total_frames penuh, lihat bullet di atas).
 - `kind`: `"video"` (`OffthreadVideo` loop natural, SELALU `muted` — audio
   asli klip tak boleh tabrakan dgn SFX mux pasca-render), `"photo"`
   (`Img`, statis), `"still"` (`Freeze` 1 frame dari sebuah video di
