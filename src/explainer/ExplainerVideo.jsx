@@ -40,6 +40,9 @@ import { FlowNodes } from "./templates/FlowNodes.jsx";
 import { EventTimeline } from "./templates/EventTimeline.jsx";
 import { BarShift } from "./templates/BarShift.jsx";
 import { FactStack } from "./templates/FactStack.jsx";
+import { SourceReveal } from "./templates/SourceReveal.jsx";
+import { DetailCallout } from "./templates/DetailCallout.jsx";
+import { RhetoricalQA } from "./templates/RhetoricalQA.jsx";
 import { SceneShell } from "./SceneShell.jsx";
 import { ExplainerCaption } from "./ExplainerCaption.jsx";
 import { ChapterBar } from "./ChapterBar.jsx";
@@ -76,6 +79,13 @@ export const TEMPLATES = {
   "event-timeline": EventTimeline,
   "bar-shift": BarShift,
   "fact-stack": FactStack,
+  // --- di bawah ini: 3 template HASIL UJI CODE-GEN qwen2.5-coder:14b (job-31
+  // eval, 2026-12-22), BELUM direview/disetujui spt template lain di atas --
+  // lihat colab-experiments/remotion-coder/job-31-eval/SUMMARY.md utk daftar
+  // cacat yg sudah ditemukan tiap template. Cabang eval ONLY, jangan merge.
+  "source-reveal": SourceReveal,
+  "detail-callout": DetailCallout,
+  "rhetorical-qa": RhetoricalQA,
 };
 
 // Ambient -- partikel kecil redup yang melayang pelan DI BELAKANG semua scene & caption, supaya
