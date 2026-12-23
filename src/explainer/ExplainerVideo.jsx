@@ -40,6 +40,11 @@ import { FlowNodes } from "./templates/FlowNodes.jsx";
 import { EventTimeline } from "./templates/EventTimeline.jsx";
 import { BarShift } from "./templates/BarShift.jsx";
 import { FactStack } from "./templates/FactStack.jsx";
+import { Cryostat } from "./templates/Cryostat.jsx";
+import { WaveInterference } from "./templates/WaveInterference.jsx";
+import { RaceLines } from "./templates/RaceLines.jsx";
+import { LockBreak } from "./templates/LockBreak.jsx";
+import { RecordWipe } from "./templates/RecordWipe.jsx";
 import { SceneShell } from "./SceneShell.jsx";
 import { ExplainerCaption } from "./ExplainerCaption.jsx";
 import { ChapterBar } from "./ChapterBar.jsx";
@@ -76,6 +81,11 @@ export const TEMPLATES = {
   "event-timeline": EventTimeline,
   "bar-shift": BarShift,
   "fact-stack": FactStack,
+  "cryostat": Cryostat,
+  "wave-interference": WaveInterference,
+  "race-lines": RaceLines,
+  "lock-break": LockBreak,
+  "record-wipe": RecordWipe,
 };
 
 // Ambient -- partikel kecil redup yang melayang pelan DI BELAKANG semua scene & caption, supaya

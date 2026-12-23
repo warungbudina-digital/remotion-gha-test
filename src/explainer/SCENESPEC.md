@@ -88,6 +88,11 @@ file sekaligus, pada frame-space yang sama:
 | `event-timeline` | `EventTimeline.jsx` | `{title?, events:[{date, text, at?, tone?}], footnote?}` | Garis waktu vertikal (portrait). Font menyusut otomatis bila banyak teks |
 | `bar-shift` | `BarShift.jsx` | `{title?, bars:[{label, from, to, fromLabel, toLabel, tone?}], changeAt, beforeLabel?, afterLabel?, footnote?}` | Batang bergeser dari nilai awal ke akhir (tarif, waktu tempuh). `from`/`to` = 0..1 proporsi gambar; angka tampil dari `fromLabel`/`toLabel` |
 | `fact-stack` | `FactStack.jsx` | `{title?, rows:[{label, value, at?, emphasis?, tone?}], footnote?}` | Daftar fakta vertikal (label kecil di atas nilai besar) utk layar sempit; pengganti `fact-sheet` di portrait. Autofit tinggi |
+| `cryostat` | `Cryostat.jsx` | `{title?, stages:[{label, at?}], chip?:{label, at?}, footnote?}` | Diagram pendingin bertingkat komputer kuantum + cip di dasar. `palette.cold` opsional |
+| `wave-interference` | `WaveInterference.jsx` | `{title?, count?, target?, interfereAt?, targetLabel?, notes?:[{text, at}], footnote?}` | Interferensi: jawaban salah meredam, jawaban benar menguat |
+| `race-lines` | `RaceLines.jsx` | `{title?, up:{label, at?}, down:{label, at?}, crossAt?, crossLabel?, xLabel?, footnote?}` | Dua tren saling mendekat, titik potong belum diketahui |
+| `lock-break` | `LockBreak.jsx` | `{kicker?, label, attacker?, attackAt?, breakAt?, verdict?, footnote?}` | Gembok diserang lalu jebol (klaim "proteksi X bisa ditembus"). Portrait |
+| `record-wipe` | `RecordWipe.jsx` | `{title?, rows:[{label}], mark?, wipeAt?, wipeStep?, stamp?:{text, at}, footnote?}` | Catatan terhapus baris demi baris -> ketidakpastian. Maks 4 baris. Portrait |
 
 Semua `at`/`pickAt`/`changeAt`/`badAt`/`moveAt`/`drainEnd`/`revealStart`/`revealEnd`/`revealAt` = frame **lokal** scene (frame global dikurangi `from_frame` scene) dan opsional kecuali disebut lain.
 
@@ -215,3 +220,8 @@ caption) — itu tetap kontrak `remotion-props.json`. Voice-over/narasi (rekam
 ulang) tetap di luar scope (lihat catatan di `panduan-animasi-job-3.md` soal
 rekam ulang narasi — itu langkah manual terpisah, bukan bagian render); SFX
 non-narasi kini otomatis, lihat bagian di atas.
+
+## Catatan revisi job-37 (2026-12-23) -- video potret 1080x1350
+
+- 2 template BARU generik: `lock-break`, `record-wipe` (`attackAt`/`breakAt`/`wipeAt`/`stamp.at` = frame lokal).
+- Diuji render still di 1080x1350 saja; ukuran lain belum dicek.
